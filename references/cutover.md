@@ -96,6 +96,46 @@ well as the real domain: a complete duplicate of every indexed page. Canonical
 tags point home, so it would probably be fine — but "probably fine" is not the
 standard for a migration whose entire purpose is that no URL moves.
 
+## Verifying it, which is harder than it sounds
+
+Run the parity list against the **live** origin, not against `dist/`. The gate
+proves the addresses exist in the build; it cannot prove routing, redirect
+rules, trailing slashes and the Worker's handlers all agree once the domain is
+in front of them. `scripts/livecheck.mjs <url>` does that, and counts a 301 as
+"moved" rather than as a pass — the contract is that the address still answers.
+
+**Your own resolver is the trap.** For hours after a nameserver change your
+machine may still be answering with the old origin, so an unpinned run reports
+that the site you are replacing works perfectly, and you file it as a pass.
+This happened: every post-cutover check went green against the old WordPress
+install.
+
+So pin the connection and confirm who replied:
+
+```bash
+node scripts/livecheck.mjs https://example.com --ip 203.0.113.10 --out after.json
+curl -sI --resolve example.com:443:203.0.113.10 https://example.com/ | grep -i '^server'
+```
+
+To tell "not propagated yet" apart from "my cache is stale", ask an outside
+resolver for both records — if `NS` already shows Cloudflare and `A` shows the
+new addresses there, the delegation has moved and only local caches are behind:
+
+```bash
+dig +short NS example.com @8.8.8.8
+dig +short A  example.com @8.8.8.8
+```
+
+Run `livecheck` against the **old** site before the cutover as well, and diff
+the two files path by path. "523 compared, 0 statuses changed, 0 missing" is a
+sentence you can put in front of a client; "it looks fine" is not. Keep both
+JSON files in the repo.
+
+**HTTPS can fail for a few minutes after the zone activates** while Universal
+SSL is still at "Pending Validation". A TLS error immediately after activation
+is usually that, not a misconfiguration — check the certificate's state before
+changing anything.
+
 ## Rolling back
 
 Before the nameserver change there is nothing to undo. After it, put the old
@@ -104,3 +144,15 @@ nameservers back at the registrar. After the site cutover, restore the old
 snapshot is worth keeping in the repo.
 
 Keep the old host alive until the client confirms nothing is needed from it.
+
+There is a second reason beyond rollback, and it is easy to lose: **while the
+old install is up it is the only thing that can still answer what the site used
+to serve.** On one migration it settled an argument days after cutover — six
+page titles differed from the captured snapshot, and fetching them from the old
+origin proved they were deliberate rewrites rather than migration damage. Once
+it is gone, that evidence cannot be re-gathered at any price. The export and
+head-capture scripts have no source any more either.
+
+So: it serves no visitors, it costs one more month of the cheapest plan, and it
+is the only copy of the answer to "did we break this?". Cancel it after
+sign-off, not before.

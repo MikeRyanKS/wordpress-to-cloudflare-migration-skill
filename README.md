@@ -19,10 +19,13 @@ behind it.
 - [What this is for](#what-this-is-for)
 - [Why migrate at all](#why-migrate-at-all)
 - [The core idea: URL parity is a contract](#the-core-idea-url-parity-is-a-contract)
+- [Two kinds of site: simple and client-managed](#two-kinds-of-site-simple-and-client-managed)
 - [Install](#install)
 - [Survey any WordPress site in 40 seconds](#survey-any-wordpress-site-in-40-seconds)
 - [What's in the box](#whats-in-the-box)
+- [Matching the design is the under-estimated part](#matching-the-design-is-the-under-estimated-part)
 - [Hard-won details it encodes](#hard-won-details-it-encodes)
+- [Things that report success while being wrong](#things-that-report-success-while-being-wrong)
 - [It makes the site maintainable afterwards](#it-makes-the-site-maintainable-afterwards)
 - [Testing](#testing)
 - [Licence](#licence)
@@ -96,6 +99,38 @@ Three things the skill is emphatic about here, each learned the expensive way:
   URLs across and silently rewriting every title is a ranking loss that looks
   like bad luck.
 
+## Two kinds of site: simple and client-managed
+
+Triage asks whether a site *can* be migrated. The second question decides what
+you actually build, and it gets asked far too late:
+
+> **After handover, does a developer change the content, or does the client?**
+
+| | **Repo-managed (simple)** | **Client-managed (backend)** |
+|---|---|---|
+| Content lives in | Markdown / JSON in the repo | A database |
+| Edited by | A developer, in a PR | The client, in a browser |
+| Goes live by | A push | A Publish button that dispatches the build |
+| Extra parts | None | Database, auth, RLS, an admin page, accounts, a publish endpoint |
+| Auth surface | None | All of it |
+| Suits | Brochure sites, blogs, content edited a few times a year | Directories, listings, anything the client adds rows to |
+
+Both ship as the same prerendered static site on the same Worker. In the
+client-managed shape the database is a **build-time input**, never a
+request-time dependency — so the live site cannot be taken down by it.
+
+Getting this wrong costs in both directions. A brochure site does not need a
+backend, and building one is the quickest way to turn a two-week job into a
+six-week job with a login screen nobody uses. A directory the client adds to
+monthly, handed over as Markdown in a repo, is a site they cannot run — you
+will be their CMS forever, for free.
+
+The skill covers both, and `references/client-managed.md` covers the auth
+surface the second one brings with it: closing a database's open sign-up,
+creating accounts in SQL only, the two allowlists that must agree, sanitising
+content that is no longer trustworthy once an admin exists, and the write that
+returns `200` while saving nothing.
+
 ## Install
 
 ```bash
@@ -166,8 +201,10 @@ references/
   content-export.md           WP REST export, SEO meta, media, dates
   forms.md                    many forms, one endpoint; Turnstile; spam
   dynamic.md                  custom post types, JetEngine storage, facets, doorway pages
+  design-fidelity.md          why the design kept not matching, and the method that fixed it
+  client-managed.md           giving a static site a database, an admin and accounts
   email.md                    transactional email and its traps
-  cutover.md                  DNS snapshot, diff, nameservers, rollback
+  cutover.md                  DNS snapshot, diff, nameservers, verification, rollback
   handover.md                 the docs every migrated site must ship with
 scripts/
   survey.sh                   classify a WordPress site, no credentials
@@ -175,8 +212,48 @@ scripts/
   urlcheck.mjs                build gate: every old URL still exists
   linkcheck.mjs               no broken internal links or fragments
   prune-uploads.mjs           ship only the media actually referenced
+  style-signature.mjs         diff the real type of two sites, text node by text node
+  livecheck.mjs               parity against a LIVE origin, with --ip pinning for cutover
+  safe-html.mjs               the two escaping primitives an admin needs, with a self test
 evals/                        test cases, runnable with `claude plugin eval`
 ```
+
+## Matching the design is the under-estimated part
+
+On the migration these notes come from, matching the design took longer than
+exporting the content, rebuilding the routes and wiring the forms put together.
+It was rebuilt **five times**, and the parity gates were green throughout —
+523/523 URLs, zero broken links, zero type errors. Green gates and a client
+saying "it doesn't look right" are not a contradiction.
+
+`references/design-fidelity.md` is the post-mortem. The five root causes, each
+of which produced a build that looked finished:
+
+1. **Measuring the element you can see, not the one that owns the text.** An
+   Elementor entry title is an `<h1>` at 56px wrapping a `<span>` at 28px.
+   `getComputedStyle` on the `h1` returns 56px — a number that appears nowhere
+   on the screen. So "port the design by measurement" is not enough advice;
+   `scripts/style-signature.mjs` walks text nodes and measures their real
+   parent instead, and one run of it found more than three rounds of comparing
+   screenshots.
+2. **Matching one page and glancing at the rest.** The home page turned out to
+   be a different design altogether — 5,238px of faceted directory against a
+   marketing hero in the build. That is a missing feature, not a styling gap.
+3. **Comparing by eye, which is nearly blind to things that are *absent*.** A
+   whole missing footer, a missing map, three missing images and a missing
+   sticky sidebar each survived rounds of looking, because nothing looks broken
+   when a block simply is not there. Diff the heading outline first.
+4. **Inferring a rule from one example.** Settled by checking eleven pages,
+   deliberately including the awkward ones.
+5. **Trusting box arithmetic you never verified in the browser.**
+   `max-w-[1140px] px-5` puts the gutters inside the 1140, so every page on the
+   site was 40px narrow — which reads as "the spacing feels tight", not as a
+   bug with a number attached.
+
+Plus the traps that each cost a round: a layered `a { color }` rule beating an
+inherited colour, Astro's scoped `<style>` never matching runtime-injected
+markup, `&amp;` arriving literally in 31 of 116 names, and `en-GB` rendering
+10/07 as 07/10.
 
 ## Hard-won details it encodes
 
@@ -213,6 +290,41 @@ understood rather than obeyed:
   won't know which change did it, and you'll be guessing in front of a client.
 - **Check the authoritative record before theorising.** If submissions might be
   failing, query the database. It knows; your reading of the logs may not.
+- **A database's sign-up is probably open.** On Supabase it is the default, so
+  "has a valid session" is not "is an administrator" — anyone who can receive
+  email can get one. Close it with a trigger that refuses any account not
+  created over a direct SQL connection, which blocks public sign-up, emailed
+  invites and the dashboard's "Add user" in one rule.
+- **`set:html={JSON.stringify(x)}` is an injection sink.** An HTML parser ends
+  a `<script>` at the first `</script>` in its text regardless of what JSON
+  thinks the quoting is, so a listing named `Acme </script><script>…` closes
+  your JSON-LD block and opens a real one. It affects the breadcrumb schema
+  too, long before any admin exists.
+- **Prove a change's footprint by diffing built HTML.** It turns "this should
+  be safe" into "510 of 521 pages differ only inside the JSON-LD" — and it is
+  how you show a security fix cost nothing.
+- **Keep the old host until sign-off, for evidence as well as rollback.** While
+  it is up it is the only thing that can still answer what the site used to
+  serve; it settled an argument about six page titles days after cutover.
+
+## Things that report success while being wrong
+
+The most useful list in the skill. Every one of these is a green result that is
+not evidence:
+
+| What you see | What is actually true |
+|---|---|
+| `200 []` from a filtered `PATCH`/`DELETE` | RLS removed every row. Nothing was written, and the UI says "Saved." |
+| A live URL check passing right after cutover | Your resolver is still cached on the **old** host. You graded the site you are replacing. |
+| A green URL-parity gate | The addresses exist. It says nothing about the design, the head tags or the schema. |
+| No CI runs for a repo | Someone deployed it by hand. CI history is not deployment history. |
+| Your own `decisions.md` | One stated the structured data had been replicated. The built HTML showed 301 pages' worth had been dropped. |
+| A Turnstile widget that isn't rendering | If the server still verifies, every real submission is being rejected. |
+| `console.error(msg, err)` | Cloudflare's viewer shows a bare stack and drops the message. |
+| "Saved." after a delete-then-insert | If the insert failed, the delete already happened. The entry is in no taxonomy. |
+
+The habit that catches all of them: **ask what the result would look like if the
+thing were broken.** If the answer is "the same", it is not a check.
 
 ## It makes the site maintainable afterwards
 

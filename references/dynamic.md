@@ -115,8 +115,19 @@ A directory usually has a search box. Over a client-side index, filtering by
 substring across a few fields is enough and costs nothing. Reach for a search
 library when the corpus is genuinely large or needs stemming and ranking.
 
-## What does not convert
+## What does not convert — and the one thing that does
 
-Anything that writes. Saved searches, favourites, "claim this listing",
-logged-in dashboards. Those are the transactional bucket arriving through a
-side door — see `references/triage.md`.
+Anything that writes **for a visitor**. Saved searches, favourites, "claim this
+listing", logged-in member dashboards. Those are the transactional bucket
+arriving through a side door — see `references/triage.md`.
+
+The exception is writing **for the owner**. A directory is the case where the
+client genuinely does need to add rows after handover, and that is a solved
+shape: the content lives in a database, the client edits it in a browser, and a
+Publish button rebuilds the static site. The database stays a build-time input,
+so the live site has no request-time dependency on it.
+
+That is the client-managed delivery shape, and it has its own reference because
+it brings an entire auth surface with it: `references/client-managed.md`. Read
+it before designing the admin, not after — adding one means "has a valid
+session" stops being the same claim as "is an administrator".

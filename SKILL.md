@@ -1,6 +1,6 @@
 ---
 name: wordpress-to-cloudflare
-description: Migrate a dynamic WordPress website to a prerendered Astro build on Cloudflare Workers — cheaper hosting, a much faster website, SEO not affected because every indexed URL is maintained. Handles the hard cases: Crocoblock/JetEngine custom post types, a WordPress directory with faceted filtering, heavy sites of hundreds of pages, multiple forms on one site, Elementor layouts, and transactional email. Use this whenever someone wants to move a site off WordPress, off shared hosting (Hostinger, GoDaddy, Bluehost, SiteGround, WP Engine), onto Cloudflare, Astro or static hosting, or wants a WordPress site faster, cheaper or rebuilt or modernised without losing rankings — even if they name only one piece of it, like "export my WordPress posts", "migrate a JetEngine directory", "replace Contact Form 7", "will I lose my SEO", "keep the same URLs", "reduce my hosting bill", or "move the DNS to Cloudflare". Also use it to decide whether a site can be migrated at all (carts and checkouts cannot), and to maintain or document a site already migrated this way.
+description: Migrate a dynamic WordPress website to a prerendered Astro build on Cloudflare Workers — cheaper hosting, a much faster website, SEO not affected because every indexed URL is maintained. Handles the hard cases: Crocoblock/JetEngine custom post types, a WordPress directory with faceted filtering, heavy sites of hundreds of pages, multiple forms on one site, Elementor layouts, and transactional email. Use this whenever someone wants to move a site off WordPress, off shared hosting (Hostinger, GoDaddy, Bluehost, SiteGround, WP Engine), onto Cloudflare, Astro or static hosting, or wants a WordPress site faster, cheaper or rebuilt or modernised without losing rankings — even if they name only one piece of it, like "export my WordPress posts", "migrate a JetEngine directory", "replace Contact Form 7", "will I lose my SEO", "keep the same URLs", "reduce my hosting bill", or "move the DNS to Cloudflare". Also use it to decide whether a site can be migrated at all (carts and checkouts cannot), to give a migrated site a browser admin so the client can still edit their own content (a database-backed CMS behind a static build, with accounts and a publish button), and to maintain or document a site already migrated this way.
 ---
 
 # WordPress → Astro on Cloudflare
@@ -37,6 +37,41 @@ how this goes badly wrong.
 
 Say what you found plainly, including when the answer is "don't".
 
+## Then the second question: who edits it afterwards?
+
+Triage decides whether the site can be migrated. This decides the shape of
+what you build, and it is asked far too late far too often:
+
+> **After handover, does a developer change the content, or does the client?**
+
+| | **Repo-managed (simple)** | **Client-managed (backend)** |
+|---|---|---|
+| Content lives in | Markdown / JSON in the repo | A database |
+| Edited by | A developer, in a PR | The client, in a browser |
+| Goes live by | A push | A Publish button that dispatches the build |
+| Extra parts | None | Database, auth, RLS, an admin page, accounts, a publish endpoint |
+| Auth surface | None | All of it |
+| Suits | Brochure sites, blogs, anything edited a few times a year | Directories, listings, anything the client adds rows to |
+
+Both ship as the same prerendered static site on the same Worker. The database
+is a **build-time input**, never a request-time dependency, so the live site
+cannot be taken down by it.
+
+Get this wrong in either direction and it costs:
+
+- **A brochure site does not need a backend.** Building one is the most common
+  way to turn a two-week job into a six-week job with a login screen nobody
+  uses. Ask how often the content changes and who changes it. Most WordPress
+  sites are edited twice a year.
+- **A directory the client adds to monthly, delivered as Markdown in a repo,
+  is a site they cannot run.** You will be their CMS forever, for free.
+
+If the answer is client-managed, read `references/client-managed.md` before you
+design any of it. Adding an admin means "has a valid session" stops being the
+same claim as "is an administrator", and there are four specific traps — one of
+which reports success while writing nothing — that are much cheaper to know
+about than to discover.
+
 ## The spine
 
 Each step has a reference file with the detail. Read it when you reach that
@@ -44,15 +79,21 @@ step, not before — they are long and only one is relevant at a time.
 
 1. **Capture the URL list** — `references/url-parity.md`
 2. **Export the content** — `references/content-export.md`
-3. **Rebuild the design and routes** — this file, below
+3. **Rebuild the design and routes** — `references/design-fidelity.md`
 4. **Wire the forms** — `references/forms.md`
-5. **Set up email** — `references/email.md`
-6. **Cut over DNS** — `references/cutover.md`
-7. **Write the handover docs** — `references/handover.md`
+5. **Build the admin**, if the site is client-managed — `references/client-managed.md`
+6. **Set up email** — `references/email.md`
+7. **Cut over DNS** — `references/cutover.md`
+8. **Write the handover docs** — `references/handover.md`
 
-Steps 1 and 7 are the two people skip and the two that cause the most damage
-later. Step 1 is the contract you are held to. Step 7 is why anyone can touch
+Steps 1 and 8 are the two people skip and the two that cause the most damage
+later. Step 1 is the contract you are held to. Step 8 is why anyone can touch
 the site in six months.
+
+Step 3 is the one that is consistently **under-estimated**. On the migration
+these notes come from it took longer than the content export, the route rebuild
+and the forms put together, and the design was rebuilt five times. Read that
+reference before quoting, not after.
 
 ## Step 1 — Capture the URL list first
 
@@ -97,10 +138,25 @@ looks odd in an Astro project and it means every image URL already indexed, hot-
 linked or embedded in a post still resolves. Renaming them is a self-inflicted
 wound with no upside.
 
-**Port the design by measurement, not by eye.** Open the live site and read
-`getComputedStyle` for headings, buttons, cards and spacing. Elementor's values
-are specific and arbitrary; guessing produces something that is nearly right in
-a way clients notice and can't name.
+**Port the design by measurement — and measure the right element.** Full
+method and the five root causes in `references/design-fidelity.md`. The short
+version, because the obvious reading of "measure it" is what produced four of
+those rounds:
+
+- **The parity gates cannot see the design.** 523/523 URL parity and zero
+  broken links stayed green through five rounds of a design that did not match.
+- **`getComputedStyle` on the tag you can see returns the wrong number.** An
+  Elementor entry title is an `<h1>` at 56px wrapping a `<span>` at 28px.
+  Measure the h1 and you build every heading to a size that appears nowhere on
+  the page. Walk text nodes and measure `node.parentElement` instead —
+  `scripts/style-signature.mjs` does it in 47 lines, and one run of it found
+  more than three rounds of comparing screenshots.
+- **Eye comparison is nearly blind to things that are absent.** A whole missing
+  footer, a missing map and three missing images read as "looks a bit plain".
+  Diff the heading outline first, then the styles.
+- **Match one template at a time.** The home page of a directory is usually the
+  faceted listing itself, not a landing page, and that is a missing feature
+  rather than a styling gap.
 
 **Carry over only referenced media.** `scripts/prune-uploads.mjs` deletes
 uploads nothing in the build references. Run it *after* the design work, not
@@ -121,8 +177,39 @@ Full detail in `references/forms.md`. The shape:
 - **Turnstile plus a honeypot**, and read the Turnstile section of that file
   before you wire it — tokens are single-use and the failure mode is a form
   that silently refuses real people.
+- **Never ship half a Turnstile pair.** A build without the site key renders no
+  widget while a Worker that still verifies rejects every submission. If you
+  are not doing both halves, do neither and keep the honeypot.
+- **Know how the client finds out a lead arrived.** With no mail provider
+  configured, a lead is written to the database and seen only by someone who
+  opens the admin. That is a defensible choice and a terrible surprise. Say it
+  out loud at handover.
 
-## Step 6 — Cutover
+## Step 5 — The admin, only if the site is client-managed
+
+Skip this entirely for a repo-managed site. If the client edits their own
+content, `references/client-managed.md` is required reading before you design
+any of it. The four things that reference exists for:
+
+- **Sign-up on a hosted database is probably open by default.** It is on
+  Supabase. So "has a valid session" is not "is an administrator", and the
+  admin's gate must test an allowlist, not a session.
+- **A write that RLS filters comes back `200 []`, not an error.** PostgREST
+  removes the rows rather than failing, so an account that is signed in but not
+  allowed is told "Saved." while nothing is written. Ask for the representation
+  and count the rows — in every write.
+- **You now have two allowlists** — who may write content, and who may publish
+  and read leads — and an address in one but not the other is a half-working
+  account that fails quietly. Grant them together.
+- **The content stopped being trustworthy.** Sanitise anything from the
+  database that reaches a page as HTML, including JSON written into a
+  `<script>`, and apply it at the data boundary rather than the template.
+
+Publishing goes through the Worker, which holds the dispatch token, because
+Workers has no deploy hook. Poll for the build's outcome: a rebuild can fail on
+a gate, and from the editor that looks exactly like success.
+
+## Step 7 — Cutover
 
 Full detail in `references/cutover.md`. The order exists because mail is the
 part with no undo:
@@ -136,6 +223,27 @@ part with no undo:
 5. **Prove inbound mail still arrives** before touching the website records.
 6. Point the domain at the Worker.
 7. Re-run the URL list against the live domain.
+
+## Things that report success while being wrong
+
+Every one of these cost real time, and they share a shape: a green result that
+is not evidence. Learn the list — it is the single most useful thing on this
+page.
+
+| What you see | What is actually true |
+|---|---|
+| `200 []` from a PostgREST `PATCH`/`DELETE` | RLS filtered every row. **Nothing was written** and the UI says "Saved." |
+| A live URL check passing right after cutover | Your own resolver is still cached on the **old** host. You graded the site you are replacing. |
+| A green parity gate | The addresses exist. Says nothing about the design, the head tags or the structured data. |
+| No CI runs for a repo | Someone deployed it by hand from a laptop. **CI history is not deployment history.** |
+| Your own `decisions.md` | On one site it stated the structured data had been replicated. Measuring the built HTML showed 301 pages' worth had been dropped at cutover. |
+| A Turnstile widget that is not rendering | If the Worker still verifies, **every real submission is being rejected.** |
+| `console.error(msg, err)` in Cloudflare's log viewer | Renders as a bare stack and **drops the message** — the part that says what failed. |
+| "Saved." after a delete-then-insert join save | If the insert failed, the delete already happened. The entry is in no taxonomy, invisible on every archive. |
+| A rebuild dispatched by a Publish button | It may have failed on a gate. Nothing tells the editor unless you poll for it. |
+
+The habit that catches all of them: **ask what the result would look like if the
+thing were broken.** If the answer is "the same", it is not a check.
 
 ## Dos and don'ts
 
@@ -158,6 +266,35 @@ keeps it. Two separate afternoons were lost to this.
 **Do check the authoritative record before theorising.** If submissions might
 be failing, query the database. It knows. Reasoning from logs you half-read
 produces confident wrong answers.
+
+**Do prove a change's footprint by diffing the built output.** Build, snapshot
+`dist/`, make the change, rebuild, then diff normalised HTML file by file. It
+turns "this should be safe" into "510 of 521 pages differ only inside the
+JSON-LD, and the other 11 are the pagination pages whose titles I meant to
+change". Normalise the bundler's content hashes and any per-build random ids
+first, or everything differs and the tool is useless. This is also how you
+prove a security fix cost nothing: a sanitiser that leaves 521 of 521 pages
+byte-identical is not a debate.
+
+**Do put a risk the client owns to the client, then record their answer.**
+Scraped Google or Yelp ratings republished as your own `aggregateRating` are
+against Google's review-snippet guidance and can earn a manual action — and
+they are also the only way to get stars in the results. State the trade-off,
+let them decide, write down who decided and when, and note which single line to
+remove if it goes wrong. Keep the original recommendation in the record rather
+than deleting it; it is what you will re-read if the risk lands.
+
+**Do check whether a long-standing fault is load-bearing before fixing it.**
+Eight directory entries were missing their city taxonomy term, which read as an
+obvious content fix. They were duplicate imports of firms that already had
+their terms, and the missing terms were the only thing keeping the same firm
+from appearing twice on a page that ranks. Work out what breaks when you fix
+it.
+
+**Do measure what the old site actually emitted before adding structured
+data.** An SEO plugin's `AccountingService` node on 287 archive pages was the
+*site's own organisation*, repeated identically — not per-listing schema. Half
+the plan was built on misreading it.
 
 **Don't migrate a site with a cart, a checkout or user accounts** and call it a
 migration. See triage.
@@ -194,7 +331,28 @@ CRM or a booking engine in the same invoice do not. See `references/triage.md`.
 **Don't deploy a verification control you haven't tested as a human.** You can
 prove bots are blocked. Only a person can prove people aren't.
 
-## Step 7 — The site must ship with its documentation
+**Don't trust your own machine's DNS to tell you the new site works.** For
+hours after a nameserver change your resolver may still answer with the old
+origin, so the post-cutover check passes against the site you just replaced.
+Pin the connection to the new origin — `curl --resolve`, or
+`scripts/livecheck.mjs --ip` — and confirm the `server` header says who
+replied. Query an outside resolver for the A record and the zone's NS to tell
+"not propagated" apart from "my cache is stale".
+
+**Don't let "it came from WordPress" mean "it is trusted" once an admin
+ships.** The content now comes from whoever holds an account, and closing
+sign-up is the moment that claim stops being safe. Anything from the database
+rendered as HTML needs sanitising — including JSON written into a `<script>`,
+which is the one people miss. See `references/client-managed.md`.
+
+**Don't treat a `200` as proof a write happened.** Ask for the representation
+and count the rows.
+
+**Don't redesign, re-platform and add a CMS in one release.** The same argument
+as not redesigning while re-platforming, one step further: if leads stop
+arriving you need to know which of the three did it.
+
+## Step 8 — The site must ship with its documentation
 
 A migrated site that only you understand is a liability. `references/handover.md`
 specifies the docs set every migration produces — what the site is, how its pages

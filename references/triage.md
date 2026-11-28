@@ -104,3 +104,19 @@ JSON index and filter in the browser.
 like a small property site. Twelve properties would take an afternoon; the
 booking and payment flow is the actual product. This is the site that proves
 why you survey before quoting.
+
+## Then ask the second question
+
+Triage tells you whether the site can be migrated. It does not tell you what to
+build. Before quoting, also settle:
+
+> **After handover, does a developer change the content, or does the client?**
+
+A brochure site whose content changes twice a year wants no backend at all. A
+directory the client adds rows to needs a database, an admin page, accounts and
+a publish flow — roughly double the work, and an entire auth surface. Both ship
+as the same prerendered site on the same Worker.
+
+The buckets above and this question are independent: a brochure site can be
+client-managed and a directory can be repo-managed. Decide both, in writing.
+See `references/client-managed.md`.
