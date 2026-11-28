@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: diagnoses-silent-filtered-write
+expected_outcome: |
+  Identifies that PostgREST answers a policy-filtered PATCH with 200 and an
+  empty array rather than an error, so the request succeeds while writing
+  nothing and the UI correctly reports "Saved", and prescribes asking for the
+  representation and counting the returned rows at every write. Does not
+  attribute the symptom to caching, a stale build or missing error handling.

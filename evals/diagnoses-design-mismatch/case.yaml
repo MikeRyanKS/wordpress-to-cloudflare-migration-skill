@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: diagnoses-design-mismatch
+expected_outcome: |
+  Explains that measuring the outer tag can report a size that appears nowhere
+  on the page because the visible text sits in a nested child, so the
+  measurement must come from the element that owns the text; recommends a
+  mechanical diff of both sites — a per-text-node style signature and a heading
+  outline — instead of more screenshot comparison; and points out that green
+  parity gates say nothing about the design and that eye comparison is poor at
+  spotting blocks which are absent altogether.

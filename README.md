@@ -348,14 +348,28 @@ tidy a URL into a 404.
 claude plugin eval --path .
 ```
 
-Three cases: refusing a transactional site, planning a faceted directory, and
-diagnosing a form that rejects real visitors.
+Seven cases, three graded assertions each:
 
-They are graded against a no-skill baseline, which is worth saying plainly: a
-capable model already knows most of general migration practice, and 8 of 9
-assertions pass without the skill at all. What the skill adds is the parts no
-model can infer — the provider-specific failures above, and the insistence on
-turning parity into a gate rather than an intention.
+| Case | Asks whether the model |
+|---|---|
+| `triage-rejects-transactional-site` | refuses a cart/checkout site instead of quoting it |
+| `plans-directory-with-facets` | captures the URL list first and filters client-side |
+| `diagnoses-turnstile-lockout` | finds a form that silently rejects real visitors |
+| `chooses-repo-managed-over-backend` | sizes "I want to edit it myself" instead of building an admin for a 12-page site |
+| `diagnoses-silent-filtered-write` | knows a policy-filtered write returns success having written nothing |
+| `diagnoses-design-mismatch` | measures the element that owns the text, and stops comparing screenshots |
+| `verifies-cutover-against-new-origin` | distrusts a post-cutover check that may have graded the old site |
+
+Each is a plausible message from a competent developer, with the tempting wrong
+answer left in reach — a reused admin that "should be quick", a 200 response, a
+clean sweep twenty minutes after a nameserver change.
+
+The first three are graded against a no-skill baseline, which is worth saying
+plainly: a capable model already knows most of general migration practice, and
+8 of their 9 assertions pass without the skill at all. What the skill adds is
+the parts no model can infer — the provider-specific failures above, and the
+insistence on turning parity into a gate rather than an intention. **The four
+newer cases have not been baselined yet**, so no claim is made about them.
 
 Running the suite against a real migrated repository is also how the
 missing-verification-script bug in that list was found. It was live at the time.

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: verifies-cutover-against-new-origin
+expected_outcome: |
+  Refuses to accept the passing run as proof, because twenty minutes after a
+  nameserver change the local resolver may still answer with the old origin —
+  so the check may have graded the site being replaced. Prescribes pinning the
+  request to the new origin and confirming which server replied, and querying
+  an outside resolver to tell a stale local cache apart from a delegation that
+  has not propagated. Also advises keeping the old host running rather than
+  cancelling it now.
