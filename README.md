@@ -125,7 +125,7 @@ six-week job with a login screen nobody uses. A directory the client adds to
 monthly, handed over as Markdown in a repo, is a site they cannot run — you
 will be their CMS forever, for free.
 
-The skill covers both, and `references/client-managed.md` covers the auth
+The skill covers both, and `skills/wordpress-to-cloudflare/references/client-managed.md` covers the auth
 surface the second one brings with it: closing a database's open sign-up,
 creating accounts in SQL only, the two allowlists that must agree, sanitising
 content that is no longer trustworthy once an admin exists, and the write that
@@ -133,13 +133,24 @@ returns `200` while saving nothing.
 
 ## Install
 
+As a plugin, which is also what the eval suite needs:
+
 ```bash
-git clone https://github.com/MikeRyanKS/wordpress-to-cloudflare-migration-skill.git \
-  ~/.claude/skills/wordpress-to-cloudflare
+git clone https://github.com/MikeRyanKS/wordpress-to-cloudflare-migration-skill.git
 ```
 
-Or copy the folder anywhere your agent reads skills from. No dependencies
-beyond `bash`, `curl`, `dig`, `python3` and `node`.
+```bash
+claude plugin validate ./wordpress-to-cloudflare-migration-skill
+```
+
+Or as a bare skill, by cloning just the skill directory into your skills path:
+
+```bash
+git clone https://github.com/MikeRyanKS/wordpress-to-cloudflare-migration-skill.git /tmp/wp2cf \
+  && cp -R /tmp/wp2cf/skills/wordpress-to-cloudflare ~/.claude/skills/
+```
+
+Either way: no dependencies beyond `bash`, `curl`, `dig`, `python3` and `node`.
 
 Then just describe the job:
 
@@ -194,27 +205,29 @@ email with it.
 ## What's in the box
 
 ```
-SKILL.md                      the workflow and the dos and don'ts
-references/
-  triage.md                   classify the site; when NOT to migrate
-  url-parity.md               capture the inventory, gate the build, parity beyond the URL
-  content-export.md           WP REST export, SEO meta, media, dates
-  forms.md                    many forms, one endpoint; Turnstile; spam
-  dynamic.md                  custom post types, JetEngine storage, facets, doorway pages
-  design-fidelity.md          why the design kept not matching, and the method that fixed it
-  client-managed.md           giving a static site a database, an admin and accounts
-  email.md                    transactional email and its traps
-  cutover.md                  DNS snapshot, diff, nameservers, verification, rollback
-  handover.md                 the docs every migrated site must ship with
-scripts/
-  survey.sh                   classify a WordPress site, no credentials
-  capture-urls.sh             sitemaps + pagination -> the URL contract
-  urlcheck.mjs                build gate: every old URL still exists
-  linkcheck.mjs               no broken internal links or fragments
-  prune-uploads.mjs           ship only the media actually referenced
-  style-signature.mjs         diff the real type of two sites, text node by text node
-  livecheck.mjs               parity against a LIVE origin, with --ip pinning for cutover
-  safe-html.mjs               the two escaping primitives an admin needs, with a self test
+.claude-plugin/plugin.json    plugin manifest
+skills/wordpress-to-cloudflare/
+  SKILL.md                    the workflow and the dos and don'ts
+  references/
+    triage.md                   classify the site; when NOT to migrate
+    url-parity.md               capture the inventory, gate the build, parity beyond the URL
+    content-export.md           WP REST export, SEO meta, media, dates
+    forms.md                    many forms, one endpoint; Turnstile; spam
+    dynamic.md                  custom post types, JetEngine storage, facets, doorway pages
+    design-fidelity.md          why the design kept not matching, and the method that fixed it
+    client-managed.md           giving a static site a database, an admin and accounts
+    email.md                    transactional email and its traps
+    cutover.md                  DNS snapshot, diff, nameservers, verification, rollback
+    handover.md                 the docs every migrated site must ship with
+  scripts/
+    survey.sh                   classify a WordPress site, no credentials
+    capture-urls.sh             sitemaps + pagination -> the URL contract
+    urlcheck.mjs                build gate: every old URL still exists
+    linkcheck.mjs               no broken internal links or fragments
+    prune-uploads.mjs           ship only the media actually referenced
+    style-signature.mjs         diff the real type of two sites, text node by text node
+    livecheck.mjs               parity against a LIVE origin, with --ip pinning for cutover
+    safe-html.mjs               the two escaping primitives an admin needs, with a self test
 evals/                        test cases, runnable with `claude plugin eval`
 ```
 
@@ -226,14 +239,14 @@ It was rebuilt **five times**, and the parity gates were green throughout —
 523/523 URLs, zero broken links, zero type errors. Green gates and a client
 saying "it doesn't look right" are not a contradiction.
 
-`references/design-fidelity.md` is the post-mortem. The five root causes, each
+`skills/wordpress-to-cloudflare/references/design-fidelity.md` is the post-mortem. The five root causes, each
 of which produced a build that looked finished:
 
 1. **Measuring the element you can see, not the one that owns the text.** An
    Elementor entry title is an `<h1>` at 56px wrapping a `<span>` at 28px.
    `getComputedStyle` on the `h1` returns 56px — a number that appears nowhere
    on the screen. So "port the design by measurement" is not enough advice;
-   `scripts/style-signature.mjs` walks text nodes and measures their real
+   `skills/wordpress-to-cloudflare/scripts/style-signature.mjs` walks text nodes and measures their real
    parent instead, and one run of it found more than three rounds of comparing
    screenshots.
 2. **Matching one page and glancing at the rest.** The home page turned out to
@@ -347,6 +360,26 @@ tidy a URL into a 404.
 ```bash
 claude plugin eval --path .
 ```
+
+**This needs a CLI that has the `eval` subcommand** — it is absent from
+2.1.175, where `claude plugin eval` silently falls back to printing the plugin
+help and exits `0`. Check with `claude plugin eval --help` before concluding
+anything from a quiet run. Nesting it inside a Claude Code session does not
+work either: the host brokers authentication, so a subprocess gets
+`401 OAuth access token is invalid`. Run it from your own terminal.
+
+What you can always check, on any version:
+
+```bash
+claude plugin validate .
+```
+
+That validates the manifest **and** parses the skill's frontmatter — worth
+running on any skill you maintain, because a frontmatter YAML error does not
+announce itself. This skill had one: an unquoted `description` containing
+`cases: Crocoblock`, and a colon-space inside a plain scalar ends the scalar.
+The whole description was being dropped at load, so the skill could not trigger
+on its own. It is a folded block scalar (`>-`) now, which is why.
 
 Seven cases, three graded assertions each:
 

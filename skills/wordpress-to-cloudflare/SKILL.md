@@ -1,6 +1,24 @@
 ---
 name: wordpress-to-cloudflare
-description: Migrate a dynamic WordPress website to a prerendered Astro build on Cloudflare Workers — cheaper hosting, a much faster website, SEO not affected because every indexed URL is maintained. Handles the hard cases: Crocoblock/JetEngine custom post types, a WordPress directory with faceted filtering, heavy sites of hundreds of pages, multiple forms on one site, Elementor layouts, and transactional email. Use this whenever someone wants to move a site off WordPress, off shared hosting (Hostinger, GoDaddy, Bluehost, SiteGround, WP Engine), onto Cloudflare, Astro or static hosting, or wants a WordPress site faster, cheaper or rebuilt or modernised without losing rankings — even if they name only one piece of it, like "export my WordPress posts", "migrate a JetEngine directory", "replace Contact Form 7", "will I lose my SEO", "keep the same URLs", "reduce my hosting bill", or "move the DNS to Cloudflare". Also use it to decide whether a site can be migrated at all (carts and checkouts cannot), to give a migrated site a browser admin so the client can still edit their own content (a database-backed CMS behind a static build, with accounts and a publish button), and to maintain or document a site already migrated this way.
+description: >-
+  Migrate a dynamic WordPress website to a prerendered Astro build on
+  Cloudflare Workers — cheaper hosting, a much faster website, SEO not
+  affected because every indexed URL is maintained. Handles the hard cases:
+  Crocoblock/JetEngine custom post types, a WordPress directory with faceted
+  filtering, heavy sites of hundreds of pages, multiple forms on one site,
+  Elementor layouts, and transactional email. Use this whenever someone
+  wants to move a site off WordPress, off shared hosting (Hostinger,
+  GoDaddy, Bluehost, SiteGround, WP Engine), onto Cloudflare, Astro or
+  static hosting, or wants a WordPress site faster, cheaper or rebuilt or
+  modernised without losing rankings — even if they name only one piece of
+  it, like "export my WordPress posts", "migrate a JetEngine directory",
+  "replace Contact Form 7", "will I lose my SEO", "keep the same URLs",
+  "reduce my hosting bill", or "move the DNS to Cloudflare". Also use it to
+  decide whether a site can be migrated at all (carts and checkouts cannot),
+  to give a migrated site a browser admin so the client can still edit their
+  own content (a database-backed CMS behind a static build, with accounts
+  and a publish button), and to maintain or document a site already migrated
+  this way.
 ---
 
 # WordPress → Astro on Cloudflare
