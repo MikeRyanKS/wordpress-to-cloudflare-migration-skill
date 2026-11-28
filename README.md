@@ -428,12 +428,50 @@ Each is a plausible message from a competent developer, with the tempting wrong
 answer left in reach — a reused admin that "should be quick", a 200 response, a
 clean sweep twenty minutes after a nameserver change.
 
-The first three are graded against a no-skill baseline, which is worth saying
-plainly: a capable model already knows most of general migration practice, and
-8 of their 9 assertions pass without the skill at all. What the skill adds is
-the parts no model can infer — the provider-specific failures above, and the
-insistence on turning parity into a gate rather than an intention. **The four
-newer cases have not been baselined yet**, so no claim is made about them.
+### Measured, 2026-11-28 — and most of it is not the skill
+
+Run on 2.1.331 with the default `--ablation with-without`, three runs per arm,
+42 runs, $7.35. **With the skill: 21 of 21 assertions, every run, every case.**
+Without it, the aggregate delta is +0.21, and the aggregate flatters it badly.
+Per assertion:
+
+| | count | what it means |
+|---|---|---|
+| Never passed without the skill (0/3) | **2** | genuinely only here |
+| Passed 1–2 of 3 | 4 | the skill makes it reliable |
+| Passed without it every time (3/3) | **15** | regression guards, not evidence |
+
+The two that carry real signal are `01-measure-the-owning-element` and
+triage's `01-flags-not-static`. The design one is the most valuable assertion
+in the suite, which figures — it is the insight that cost five rebuilds.
+
+**So be sceptical of this suite, not reassured by it.** A capable model already
+knows most of general migration practice. `diagnoses-turnstile-lockout` passes
+cold on all three graders; so did both halves of the Supabase and cutover cases
+before they were sharpened. A case that passes cold guards against regression
+and proves nothing about the skill.
+
+### Two cases that resisted being fixed, recorded rather than hidden
+
+`diagnoses-silent-filtered-write` and `verifies-cutover-against-new-origin`
+originally passed cold on all six assertions. Each had its third grader
+rewritten to demand something skill-specific — treating the silent write as
+systemic rather than as one broken save, and keeping the old host for evidence
+rather than only for rollback. Both now discriminate perfectly: **0 of 3
+without the skill.**
+
+But they fire only **1–2 of 3 runs with it**, so those two cases no longer pass
+at threshold 1. Promoting both points from their reference files into SKILL.md
+itself — the obvious diagnosis, since a reference is not always read — produced
+**no measurable improvement**. That change was kept because the content belongs
+there, but it did not fix this.
+
+The honest reading is that both graders demand a particular good insight rather
+than something a correct answer must contain, which makes them strict rather
+than discriminating, and n=3 cannot tell 1-in-3 from 2-in-3. Raising the run
+count, or replacing the two cases with ones built on must-have skill-specific
+content, is the next real work. Tuning them further against three samples would
+be fitting noise.
 
 Running the suite against a real migrated repository is also how the
 missing-verification-script bug in that list was found. It was live at the time.

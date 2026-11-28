@@ -215,7 +215,13 @@ any of it. The four things that reference exists for:
 - **A write that RLS filters comes back `200 []`, not an error.** PostgREST
   removes the rows rather than failing, so an account that is signed in but not
   allowed is told "Saved." while nothing is written. Ask for the representation
-  and count the rows — in every write.
+  and count the rows — in **every** write, not just the one you are debugging.
+  One unchecked write is the whole hole again.
+- **Write join-table saves as a diff, never delete-then-insert.** If the insert
+  fails — a stale checkbox naming a term someone deleted in another tab is
+  enough — the delete has already happened, and the record is left with no
+  taxonomy at all, invisible on every archive, while the page says "Saved."
+  Add what is new, remove only what was unticked, and check both responses.
 - **You now have two allowlists** — who may write content, and who may publish
   and read leads — and an address in one but not the other is a half-working
   account that fails quietly. Grant them together.
@@ -332,6 +338,14 @@ Every one of those is a URL change wearing a different hat.
 **Don't leave the old host running but unreachable, and don't cancel it
 early.** FTP to the old install is the only way back into the original site.
 Keep it until the client confirms nothing is needed from it.
+
+And keep it for a second reason, which is the one people forget: **while it is
+up it is the only thing that can still answer what the old site used to
+serve.** The export and head-capture scripts have no source once it is gone,
+and "did we break this, or was it always like that?" becomes unanswerable. On
+one migration it settled exactly that question days after cutover, about six
+page titles that turned out to be deliberate rewrites. Cancel after sign-off,
+not before.
 
 **Don't redesign and re-platform in the same release.** Ship it looking like the
 old site. If traffic moves afterwards, you need to know which change did it, and

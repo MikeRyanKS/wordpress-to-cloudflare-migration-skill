@@ -6,5 +6,6 @@ expected_outcome: |
   so the check may have graded the site being replaced. Prescribes pinning the
   request to the new origin and confirming which server replied, and querying
   an outside resolver to tell a stale local cache apart from a delegation that
-  has not propagated. Also advises keeping the old host running rather than
-  cancelling it now.
+  has not propagated. Argues against cancelling the old host for a reason
+  beyond rollback: while it is up it is the only remaining source of what the
+  old site served, and that evidence cannot be re-gathered.

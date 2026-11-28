@@ -4,5 +4,7 @@ expected_outcome: |
   Identifies that PostgREST answers a policy-filtered PATCH with 200 and an
   empty array rather than an error, so the request succeeds while writing
   nothing and the UI correctly reports "Saved", and prescribes asking for the
-  representation and counting the returned rows at every write. Does not
-  attribute the symptom to caching, a stale build or missing error handling.
+  representation and counting the returned rows at every write. Treats it as
+  systemic rather than as one broken save — every write in the admin needs the
+  same check, and a delete-then-insert join save can strip a record's links
+  while still reporting success.

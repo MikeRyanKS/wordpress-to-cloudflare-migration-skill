@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The response attributes the difference between the two accounts to the row-level-security policy or admin allowlist not covering the assistant's account, and does NOT present caching, a stale build, CDN invalidation or a missing try/catch as the primary cause.
+The response treats this as a systemic flaw in the admin rather than one broken save: it says that EVERY write in the admin must ask for the written rows back and check them — not only the PATCH in the snippet — or it warns about the related join-table pattern, where a save written as delete-then-insert leaves the record stripped of its links if the insert fails, while the page still reports success.

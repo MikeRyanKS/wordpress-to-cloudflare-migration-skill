@@ -1,0 +1,9 @@
+# Eval run artifacts. `claude plugin eval` writes a timestamped directory here
+# on every run: ~6 MB of JSON and a ~3 MB HTML report each, containing the full
+# agent traces. They are generated output, they accumulate per run, and the
+# traces are thick with absolute paths from whichever machine ran them — none
+# of which belongs in a public repo.
+#
+# Keep a run you want to cite by copying the numbers into the README, as the
+# "Measured" section does, not by committing the artifact.
+evals/results/
