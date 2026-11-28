@@ -361,12 +361,43 @@ tidy a URL into a 404.
 claude plugin eval --path .
 ```
 
-**This needs a CLI that has the `eval` subcommand** — it is absent from
-2.1.175, where `claude plugin eval` silently falls back to printing the plugin
-help and exits `0`. Check with `claude plugin eval --help` before concluding
-anything from a quiet run. Nesting it inside a Claude Code session does not
-work either: the host brokers authentication, so a subprocess gets
-`401 OAuth access token is invalid`. Run it from your own terminal.
+Two things have to be true first, and neither announces itself.
+
+**1. Your CLI needs the `eval` subcommand.** It is absent from 2.1.175, where
+`claude plugin eval` silently falls back to printing the plugin help and exits
+`0` — so a quiet run proves nothing. It is present in 2.1.331. Check before
+believing anything:
+
+```bash
+claude plugin eval --help
+```
+
+If it is missing, `claude install latest`. Note that the Claude desktop app
+bundles its own, often newer, binary, so a usable one may already be on disk:
+
+```bash
+ls ~/Library/Application\ Support/Claude/claude-code/
+```
+
+**2. The CLI itself has to be signed in.** A fresh CLI process can fail with
+`401 OAuth access token is invalid` while the desktop app works perfectly,
+because the app holds a live token that a child process cannot use. `claude
+auth status` is no help here — it happily reports a stored login while every
+request 401s. Fix it with a sign-in, then re-check:
+
+```bash
+claude auth login
+```
+
+This bites hardest when you try to run the suite from inside a Claude Code
+session: every invocation 401s and it looks like a sandbox problem. It is not.
+
+Useful flags once it runs: `--ablation with-without` is the default when a
+plugin resolves, so **the no-plugin baseline arm comes for free**;
+`--case <glob>` to run one case; `-j 4` for concurrency (all arms share your
+rate limit); `--json out.json` for the full per-grader detail;
+`--max-cost-usd` for a hard ceiling; `--trust-plugin` to answer the
+first-run trust prompt in CI.
 
 What you can always check, on any version:
 
