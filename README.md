@@ -265,7 +265,14 @@ skills/wordpress-to-cloudflare/
     livecheck.mjs               parity against a LIVE origin, with --ip pinning for cutover
     safe-html.mjs               the two escaping primitives an admin needs, with a self test
 evals/                        test cases, runnable with `claude plugin eval`
+handouts/
+  migration-access-brief.md   standalone, site-neutral brief to paste to another agent
 ```
+
+`handouts/migration-access-brief.md` is the one file here meant to be copied
+*out*. It is the access and ownership guidance with every cross-reference
+removed and no site, client or provider specifics, so it can be pasted to an
+agent that does not have this skill installed and still stands on its own.
 
 ## Matching the design is the under-estimated part
 
