@@ -122,8 +122,7 @@ reference before quoting, not after.
 
 Roughly 90% of a migration is work you can do unattended. The other 10% is
 categorically a human's: creating credentials, accepting terms, paying for
-things, changing the nameservers, and confirming a real email landed in a real
-inbox. That 10% is unavoidable and **scattered across the whole timeline.**
+things, and confirming a real email landed in a real inbox. That 10% is unavoidable and **scattered across the whole timeline.**
 
 Discover it as you go and the job stalls over and over — you reach the deploy
 with no API token, the cutover with nobody holding the registrar password, the
@@ -141,13 +140,17 @@ confirm something. Which produces two asymmetries worth holding on to:
 - **Verification is agent work; authorisation is human work.** An agent can
   prove a thing is true far better than a person can. It cannot decide the
   risk is acceptable.
-- **The irreversible steps cluster on the human side** — the nameserver
-  change, the cancellation, the payment — and that is not a coincidence.
+- **What is human-only is authorisation and real-world confirmation, not
+  irreversibility.** The nameserver change is irreversible and perfectly
+  delegable wherever you have registrar access — many registrars expose it
+  through an API or a connector. Record the old values first, read the new
+  ones off the provider's own page, and tell the human immediately before and
+  after. Reversibility is not the test; delegability is.
 
 **Only a human:** creates API tokens (the value is shown once), types any
-secret value, changes the nameservers, accepts terms, requests mail-provider
-production access, confirms mail arrived, solves a bot-check to prove people
-are not blocked, cancels the old host, signs the work off.
+secret value, accepts terms, adds a payment method, requests mail-provider
+production access, confirms mail actually arrived, solves a bot-check to prove
+people are not blocked, cancels the old host, signs the work off.
 
 **Two things have lead times measured in days** and are routinely discovered
 at the end: **Search Console access** — the only source for indexed URLs the

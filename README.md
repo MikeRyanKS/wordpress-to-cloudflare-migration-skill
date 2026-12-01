@@ -148,17 +148,20 @@ something:
 |---|---|
 | Survey and classify the site, capture the URL inventory | Create API tokens — the value is shown once |
 | Export content, media and SEO meta | Type any secret value |
-| Rebuild, match the design, run the gates | **Change the nameservers** |
-| Deploy, with a token supplied as an env var | Accept terms, create accounts, add a card |
-| Read DNS and verify what resolves | Request mail production access, and wait |
-| Run SQL against a database it was given | Confirm a real email reached a real inbox |
-| Diff the live site against the build | Solve a bot-check, proving people aren't blocked |
-| Prove a thing is true | Decide the risk is acceptable |
+| Rebuild, match the design, run the gates | Accept terms, create accounts, add a card |
+| Deploy, with a token supplied as an env var | Request mail production access, and wait |
+| Read DNS and verify what resolves | Confirm a real email reached a real inbox |
+| **Change the nameservers**, given registrar access | Solve a bot-check, proving people aren't blocked |
+| Run SQL against a database it was given | Cancel the old host, and sign the work off |
+| Diff the live site against the build | Decide the risk is acceptable |
+| Prove a thing is true | |
 
 Two asymmetries fall out of that, and both are load-bearing:
 **verification is agent work while authorisation is human work**, and
-**the irreversible steps cluster on the human side** — which is not a
-coincidence.
+**what is human-only is authorisation and real-world confirmation rather than
+irreversibility** — the nameserver change is irreversible and perfectly
+delegable wherever registrar access exists, so long as the old values are
+captured first and the human is told before and after.
 
 `references/access-and-handoffs.md` carries the full login list with lead
 times, a message to send the client, the credential rules, and the cutover

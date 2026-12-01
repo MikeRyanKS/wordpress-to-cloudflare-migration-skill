@@ -4,8 +4,7 @@ Read this **before step 1**, not when you hit a wall.
 
 A migration is perhaps 90% work an agent can do unattended and 10% work that
 is categorically a human's — creating credentials, accepting terms, paying for
-things, changing the nameservers, and confirming a real email arrived in a real
-inbox. That 10% is small, unavoidable, and scattered across the timeline.
+things, and confirming a real email arrived in a real inbox. That 10% is small, unavoidable, and scattered across the timeline.
 
 Discover it as you go and the job stalls repeatedly: you reach the deploy and
 there is no API token, you reach the cutover and nobody has the registrar
@@ -24,21 +23,26 @@ to confirm something?**
 |---|---|
 | Survey the site, classify it, capture the URL inventory | Create API tokens (the value is shown once, and then never again) |
 | Export content, media and SEO meta | Type any secret into a prompt |
-| Rebuild the site, match the design, run the gates | Change the nameservers at the registrar |
-| Deploy, with a token supplied as an environment variable | Accept terms, create accounts, add a payment method |
-| Read DNS and verify what resolves (`dig`, `curl --resolve`) | Request mail-provider production access, and wait for it |
-| Write DNS records, **if** its token has DNS edit | Confirm a real email arrived in a real inbox |
-| Run SQL against the database it was given access to | Solve a bot-check, to prove humans are not blocked |
-| Diff the live site against the build, before and after | Cancel the old hosting, and sign the work off |
+| Rebuild the site, match the design, run the gates | Accept terms, create accounts, add a payment method |
+| Deploy, with a token supplied as an environment variable | Request mail-provider production access, and wait for it |
+| Read DNS and verify what resolves (`dig`, `curl --resolve`) | Confirm a real email arrived in a real inbox |
+| Write DNS records, **if** its token has DNS edit | Solve a bot-check, to prove humans are not blocked |
+| **Change the nameservers**, where it has registrar access | Cancel the old hosting, and sign the work off |
+| Run SQL against the database it was given access to | Decide that a risk is acceptable |
+| Diff the live site against the build, before and after | |
 
 Two asymmetries worth internalising:
 
 - **Verification is usually agent work; authorisation is usually human work.**
   An agent can prove a thing is true far better than a person can. It cannot
   decide that the risk is acceptable.
-- **The irreversible steps cluster on the human side**, and that is not a
-  coincidence. The nameserver change, the cancellation, the payment — those
-  are precisely the ones that should pause for a person.
+- **What is human-only is authorisation and real-world confirmation, not
+  irreversibility.** Accepting terms, paying, a credential shown once, and
+  confirming an email actually landed in a mailbox cannot be delegated. Plenty
+  of irreversible things can be: the nameserver change is irreversible and
+  perfectly delegable wherever registrar access exists, and many registrars
+  expose it through an API or a connector. Reversibility is not the test;
+  delegability is.
 
 ## The logins, and what each is for
 
@@ -49,7 +53,7 @@ critical path, because two of them have lead times measured in days.
 |---|---|---|---|
 | **The WordPress admin** | Export via REST; registering meta for REST if the plugin hides it; reading the SEO plugin's settings | Step 2 | — |
 | **The old host's control panel** | A database dump (the most complete export route), FTP, and keeping the install alive | Step 2 | — |
-| **The registrar** | The nameserver change. **Frequently not the host** — find it with `whois` and confirm before cutover day | Step 7 | — |
+| **The registrar** | The nameserver change. **Frequently not the host** — find it with `whois` at the start, and settle at step 5 whether you get API access or a person has to do it | Step 7 | — |
 | **Cloudflare** | Add the zone, DNS, redirect rules, Email Routing, the API token, Turnstile | Steps 4–7 | — |
 | **GitHub** | The repository, Actions secrets, and a fine-grained PAT if the site has a publish button | Step 3 on | — |
 | **Search Console** | The 16-month Pages export — the only source for indexed URLs an SEO plugin leaves out of the sitemap — and watching coverage after | Step 1, then after | **request access early** |
@@ -139,19 +143,33 @@ technical detail is in `cutover.md`; this is who does what.
 | 2 | Add the zone to Cloudflare — changes nothing on its own | human (or agent with a token that can) |
 | 3 | Diff the imported records against the snapshot; add what the scan missed | agent proposes, human applies or approves |
 | 4 | Add the mail records, so they are entered once | human |
-| 5 | **Confirm the registrar and that someone can sign into it** | human |
+| 5 | **Confirm the registrar and who can change it** — your own API access, or a person who can sign in | human confirms |
 | 6 | Deploy the Worker, with the domain claimed but the nameservers unmoved | agent |
-| 7 | **Change the nameservers.** The live cutover; nothing before it is visible | **human only** |
+| 7 | **Change the nameservers.** The live cutover; nothing before it is visible | agent, with registrar access — human told before and after |
 | 8 | Prove inbound mail still arrives — send a real message to a real mailbox | **human only** |
 | 9 | Delete the old apex records, then deploy immediately | agent |
 | 10 | `www` record plus a redirect rule, query string preserved | human applies, agent verifies |
 | 11 | Re-run the URL contract against the live origin, **pinned**, and diff it against the pre-cutover run | agent |
 | 12 | Sign-off, then cancel the old host | **human only** |
 
-Step 7 deserves its own sentence. It is one field, it is typed by hand from
-Cloudflare's own overview page, and a typo takes the domain off the internet.
-Read it character by character in the field before saving — not copied from a
-document, which may be stale.
+**Step 7 is the agent's wherever it has registrar access**, and many registrars
+expose it through an API or a connector. It does not need a human hand on it;
+it needs a human *told*. Four conditions, none of them ceremony:
+
+- **Record the current nameservers first.** Rollback is putting them back, so
+  without them captured there is no undo.
+- **Read the new ones off the new provider's own page** and check them
+  character by character — not from a runbook, which may be stale. A typo here
+  takes the domain off the internet.
+- **Announce it immediately before and immediately after**, naming old and new
+  values. Not for approval; so that the live switch is known to have happened,
+  and when, and a support call an hour later makes sense.
+- **With no registrar access it is the human's**, which is settled at step 5
+  rather than discovered here.
+
+Where a human does it, hand them the exact path through their registrar and the
+two values, and have them read those off the provider's page rather than
+copying yours.
 
 And step 12 is not just billing. While the old install is up it is the only
 thing that can still answer what the site used to serve, which is how you

@@ -12,8 +12,7 @@ Nothing here is specific to a particular site. Read it before step one.
 
 Roughly **90% of a migration is work you can do unattended.** The other 10% is
 categorically a human's: creating credentials, accepting terms, paying for
-things, changing the nameservers, and confirming that a real email arrived in a
-real inbox.
+things, and confirming that a real email arrived in a real inbox.
 
 That 10% is unavoidable, and it is **scattered across the whole timeline.**
 Discover it as you go and the job stalls over and over:
@@ -36,21 +35,24 @@ confirm something.**
 |---|---|
 | Survey the site, classify it, capture the URL inventory | Create API tokens — the value is shown once and never again |
 | Export content, media and SEO metadata | Type any secret value |
-| Rebuild the site, match the design, run the checks | **Change the nameservers at the registrar** |
-| Deploy, with a token supplied as an environment variable | Accept terms, create accounts, add a payment method |
-| Read DNS and verify what actually resolves | Request mail-provider production access, and wait for it |
-| Run SQL against a database you were given access to | Confirm a real email reached a real inbox |
-| Diff the live site against your build, before and after | Solve a bot-check, to prove humans are not blocked |
-| Prove that something is true | Decide that a risk is acceptable |
+| Rebuild the site, match the design, run the checks | Accept terms, create accounts, add a payment method |
+| Deploy, with a token supplied as an environment variable | Request mail-provider production access, and wait for it |
+| Read DNS and verify what actually resolves | Confirm a real email reached a real inbox |
+| Run SQL against a database you were given access to | Solve a bot-check, to prove humans are not blocked |
+| Diff the live site against your build, before and after | Cancel the old hosting, and sign the work off |
+| **Change the nameservers**, where you have registrar access | Decide that a risk is acceptable |
+| Prove that something is true | |
 
 Two asymmetries follow, and both are load-bearing:
 
 - **Verification is your work; authorisation is theirs.** You can prove a thing
   is true far better than a person can. You cannot decide the risk is
   acceptable.
-- **The irreversible steps cluster on the human side** — the nameserver change,
-  the cancellation, the payment. That is not a coincidence; those are exactly
-  the ones that should pause for a person.
+- **What is human-only is authorisation and real-world confirmation**, not
+  irreversibility. Accepting terms, paying, a credential shown once, and
+  confirming that an email actually landed in a mailbox — those cannot be
+  delegated. Plenty of irreversible steps can be: the nameserver change is
+  irreversible and perfectly delegable where registrar access exists.
 
 ## 3. The logins to ask for
 
@@ -61,7 +63,7 @@ critical path, because two of them have lead times measured in days.
 |---|---|---|
 | **WordPress admin** | Export through the REST API; registering custom fields for REST if a plugin hides them; reading the SEO plugin's stored titles and descriptions | — |
 | **The current host's control panel** | A database dump — the most complete export route — plus file access, and keeping the old install alive | — |
-| **The domain registrar** | The nameserver change. **Frequently a different company from the host.** Identify it with `whois` and confirm someone can sign in *before* cutover day | — |
+| **The domain registrar** | The nameserver change. **Frequently a different company from the host.** Identify it with `whois` at the start, and establish at step 5 whether you get API access (many registrars offer it) or whether a person has to do it | — |
 | **The DNS / edge provider** | Add the zone, manage records, redirect rules, mail routing, API tokens, bot-check keys | — |
 | **The git host** | The repository, CI secrets, and a scoped token if the site will have a publish button | — |
 | **Search Console** (or equivalent) | The multi-month page export. **The only source for indexed URLs that a sitemap omits** — faceted-filter and parameter URLs that rank and are invisible to the sitemap | **ask early** |
@@ -151,9 +153,9 @@ problem discovered days later.
 | 2 | Add the zone at the new provider. Changes nothing on its own; safe to sit here indefinitely | human, or you with a token that can |
 | 3 | Diff the imported records against your snapshot and add what the scan missed. A scan cannot find DKIM selectors — they are unguessable by design | you propose, human applies |
 | 4 | Add the mail records, so they are entered once | human |
-| 5 | **Confirm the registrar, and that someone can sign into it** | human |
+| 5 | **Confirm the registrar, and who can change it** — your own API access, or a person who can sign in | human confirms |
 | 6 | Deploy, with the domain claimed but the nameservers unmoved. Nothing is visible to anyone yet | you |
-| 7 | **Change the nameservers.** The live cutover | **human only** |
+| 7 | **Change the nameservers.** The live cutover | you, where registrar access exists — tell the human immediately before and immediately after |
 | 8 | Prove inbound mail still arrives — send a real message to a real mailbox. Do not proceed on records merely looking right | **human only** |
 | 9 | Remove the old apex records, then deploy immediately | you |
 | 10 | `www` needs both a record and a redirect rule, with the query string preserved — or campaign attribution is stripped from every redirected link | human applies, you verify |
@@ -162,9 +164,25 @@ problem discovered days later.
 
 Three steps deserve their own paragraph.
 
-**Step 7** is one field. It is typed by hand, read character by character off
-the new provider's own overview page — not copied from a document, which may be
-stale. A typo here takes the domain off the internet.
+**Step 7 is yours where you have registrar access**, and plenty of registrars
+expose it through an API or a connector. It is not a step that needs a human
+hand on it; it needs a human *told*. Four conditions, and they are not
+ceremony:
+
+- **Record the current nameservers first.** Rollback is putting them back, so
+  if you did not capture them you cannot undo this.
+- **Read the new nameservers off the new provider's own page**, and check them
+  character by character. Not from a runbook, which may be stale. A typo here
+  takes the domain off the internet.
+- **Say so immediately before and immediately after**, naming the old and new
+  values. The human does not need to approve it; they need to know the live
+  switch happened and when, so a support call an hour later makes sense.
+- **If you have no registrar access, it is theirs** — and you find that out at
+  step 5, not now.
+
+Where the human does it, give them the exact path through their registrar's
+interface and the two values to type, and have them read the values off the
+provider's page rather than copying yours.
 
 **Step 11 is where most people declare success wrongly.** For hours after a
 nameserver change your own machine may still resolve to the *old* origin, so an
