@@ -44,6 +44,49 @@ Two asymmetries worth internalising:
   expose it through an API or a connector. Reversibility is not the test;
   delegability is.
 
+## First, check what you already have
+
+**Do not send the client a list of logins until you have inventoried your own
+access.** A well-set-up environment often already holds half of it through
+connectors, and asking for credentials you already have is a wasted round trip
+and a poor first impression.
+
+Three places to look, in this order:
+
+1. **Your own tool list.** Hosting panels, registrars, DNS and edge providers,
+   databases and mail providers all have connectors, and one may already be
+   wired up for this client's stack. Check every provider the job touches —
+   including tools that are listed but not yet loaded, which still count as
+   available.
+2. **Connectors present but not authorized.** Common, and it changes the ask
+   completely: *"please authorize the X connector"* is a far lighter request
+   than *"send me your password"*, it takes the client seconds, and no
+   credential moves or gets stored anywhere new. Prefer it to a password every
+   single time.
+3. **What is already signed in or set.** The git CLI's auth status, the deploy
+   tool's `whoami`, the names of secrets already configured in CI or on the
+   worker. Check *that* something is set, never what it contains.
+
+Then map it **capability by capability, not system by system**, because a
+connector rarely covers a whole provider:
+
+| You may already be able to | You may still need a human for |
+|---|---|
+| Read and write DNS records | Mint an API token for CI |
+| Set the nameservers at the registrar | Pay an invoice, or cancel the hosting |
+| Run SQL, read the schema | Accept a provider's terms |
+| List and deploy workers | Approve a mail provider's production access |
+
+So the sequence is **inventory, map, then ask only for the gaps.** Where the
+connectors cover everything, the only things left to ask for are the
+human-only confirmations, and the request to the client shrinks to a sentence.
+
+One caution. A connector acts **as the user**, with their access to everything
+in that account, not only this site. Scope yourself to the job: do not touch
+other domains, projects or zones because a connector would let you. And a
+connector being available is not the same as the work being authorised — the
+rules below still apply.
+
 ## The logins, and what each is for
 
 **Not every site needs every one.** Work out which apply before you ask —
@@ -78,7 +121,10 @@ git host, and Search Console. Six, not nine.
 
 ## What to send the client
 
-Paste this, adjusted. Asking once beats asking six times:
+Paste this, adjusted to the site, **and only for what your connectors do not
+already cover.** Asking once beats asking six times; asking for what you
+already have is worse than either. Where a connector exists but is not
+authorized, ask for that rather than for a credential.
 
 > To move the site without breaking anything I need access to a few places.
 > Most of it is read-only and I will tell you before anything changes.

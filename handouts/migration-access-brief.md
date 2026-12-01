@@ -73,7 +73,49 @@ Two asymmetries follow, and both are load-bearing:
   delegated. Plenty of irreversible steps can be: the nameserver change is
   irreversible and perfectly delegable where registrar access exists.
 
-## 3. The logins to ask for
+## 3. Check what you already have before asking for anything
+
+**Do not send the client a list of logins until you have inventoried your own
+access.** A well-set-up environment often already holds half of it through
+connectors, and asking for credentials you already have is a wasted round trip
+and a poor first impression.
+
+Three places to look, in this order:
+
+1. **Your own tool list.** Hosting control panels, domain registrars, DNS and
+   edge providers, databases and mail providers all have connectors, and one
+   may already be wired up for this client's stack. Check every provider the
+   job touches — including tools that are listed but not yet loaded, which
+   still count as available to you.
+2. **Connectors present but not authorized.** Common, and it changes the ask
+   completely. *"Please authorize the X connector"* takes the client seconds,
+   moves no credential anywhere new, and is a far better request than
+   *"send me your password"*. Prefer it every single time.
+3. **What is already signed in or set.** Your git CLI's auth status, your
+   deploy tool's `whoami`, the *names* of secrets already configured in CI or
+   on the server. Check **that** something is set, never what it contains.
+
+Then map it **capability by capability, not system by system** — a connector
+rarely covers a whole provider:
+
+| You may already be able to | You may still need a human for |
+|---|---|
+| Read and write DNS records | Mint an API token for CI |
+| Set the nameservers at the registrar | Pay an invoice, or cancel the hosting |
+| Run SQL, read the schema | Accept a provider's terms |
+| List and deploy to the edge | Approve a mail provider's production access |
+
+**Inventory, map, then ask only for the gaps.** Where connectors cover
+everything, the only asks left are the human-only confirmations, and your
+request to the client shrinks to a sentence.
+
+One caution: a connector acts **as the user**, with their access to everything
+in that account, not only this site. Scope yourself to the job — do not touch
+other domains, projects or zones just because a connector would let you. And a
+connector being available is not the same as the work being authorised; the
+rules in section 6 still apply.
+
+## 4. The logins to ask for
 
 Ask for the ones that apply, up front and in one go. Mark which you have —
 the gaps are your critical path, because two have lead times measured in days.
@@ -104,9 +146,12 @@ admin, the host's panel, the registrar, the DNS/edge provider, the git host,
 and Search Console. Six, not nine. Ask for those six and nothing else until you
 know you need more.
 
-## 4. What to ask the client for
+## 5. What to ask the client for
 
-Send this once, adjusted to the site. Asking once beats asking six times:
+Send this once, adjusted to the site, **and only for what your connectors do
+not already cover.** Asking once beats asking six times; asking for what you
+already have is worse than either. Where a connector exists but is not yet
+authorized, ask for that instead of a credential:
 
 > To move the site without breaking anything I need access to a few places.
 > Most of it is read-only, and I will tell you before anything changes.
@@ -130,7 +175,7 @@ Send this once, adjusted to the site. Asking once beats asking six times:
 > day I will ask for a handful of one-off confirmations — a few clicks only you
 > can do — and I will give you the exact steps when we get there.
 
-## 5. Credential rules
+## 6. Credential rules
 
 These are about blast radius, not ceremony:
 
@@ -170,7 +215,7 @@ visitor who never solved one. The same shape applies to any allowlist the
 server fails closed on: unset is safe because it refuses everyone; half-set is
 the dangerous state.
 
-## 6. The cutover, with an owner for every step
+## 7. The cutover, with an owner for every step
 
 The order exists because **mail is the half with no undo.** A website that
 breaks for ten minutes is embarrassing; mail that silently stops is a business
@@ -228,7 +273,7 @@ settle "did we break this, or was it always like that?" after cutover, and how
 you re-export anything you missed. Once it is cancelled, that evidence cannot
 be re-gathered at any price. Cancel after sign-off, never before.
 
-## 7. When a step needs a human
+## 8. When a step needs a human
 
 **Do not stop the whole job.**
 
@@ -244,7 +289,7 @@ instruction that merely sounds like approval.
 And when a step is held, report what *is* true. "Deployed and addressed,
 reaching nobody until the nameservers move" is a useful status. "Done" is not.
 
-## 8. The one thing to get right before anything else
+## 9. The one thing to get right before anything else
 
 Capture the URL inventory while the old site is still the source of truth, and
 turn it into a check that **fails the build** rather than one someone remembers

@@ -150,16 +150,38 @@ reference before quoting, not after.
 
 Roughly 90% of a migration is work you can do unattended. The other 10% is
 categorically a human's: creating credentials, accepting terms, paying for
-things, and confirming a real email landed in a real inbox. That 10% is unavoidable and **scattered across the whole timeline.**
+things, and confirming a real email landed in a real inbox. That 10% is
+unavoidable and **scattered across the whole timeline.**
 
 Discover it as you go and the job stalls over and over — you reach the deploy
 with no API token, the cutover with nobody holding the registrar password, the
 forms with a mail provider that needs three days of approval nobody started.
 Each is a day lost to a two-minute task.
 
-So ask for all of it in one conversation, at the start.
-`references/access-and-handoffs.md` has the full list, a message to send the
-client, and the cutover table marking the owner of every step. The shape:
+So settle all of it at the start, in one conversation — but **inventory your
+own access before you ask for anything.**
+
+**Check your connectors first.** Hosting panels, registrars, DNS and edge
+providers, databases and mail providers all have them, and the environment may
+already be wired up for this client's stack. Asking for credentials you already
+hold is a wasted round trip and a poor first impression. Three places to look:
+your own tool list (including tools listed but not yet loaded), connectors that
+are present but **not yet authorized**, and whatever is already signed in or
+set — the git CLI's auth status, the deploy tool's `whoami`, the *names* of
+secrets already configured.
+
+A connector that exists but is unauthorized changes the ask entirely:
+*"please authorize the X connector"* takes the client seconds, moves no
+credential anywhere new, and is a far better request than a password. Prefer it
+every time.
+
+Map it **capability by capability**, because a connector rarely covers a whole
+provider — one may write DNS records but not mint an API token, or set the
+nameservers but not pay the invoice. Then **ask only for the gaps.**
+
+`references/access-and-handoffs.md` has the inventory checklist, the full
+login list with lead times, a message to send the client, and the cutover table
+marking the owner of every step. The shape:
 
 **The line is not "hard versus easy."** It is whether the step can be done
 with a credential that was handed over, or needs a person who can be asked to
