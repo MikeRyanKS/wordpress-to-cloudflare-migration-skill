@@ -95,6 +95,8 @@ about than to discover.
 Each step has a reference file with the detail. Read it when you reach that
 step, not before — they are long and only one is relevant at a time.
 
+0. **Establish access, and know which steps are not yours** —
+   `references/access-and-handoffs.md`
 1. **Capture the URL list** — `references/url-parity.md`
 2. **Export the content** — `references/content-export.md`
 3. **Rebuild the design and routes** — `references/design-fidelity.md`
@@ -108,10 +110,55 @@ Steps 1 and 8 are the two people skip and the two that cause the most damage
 later. Step 1 is the contract you are held to. Step 8 is why anyone can touch
 the site in six months.
 
+Step 0 is the one that is skipped every single time, and it costs days rather
+than damage — see the section right below.
+
 Step 3 is the one that is consistently **under-estimated**. On the migration
 these notes come from it took longer than the content export, the route rebuild
 and the forms put together, and the design was rebuilt five times. Read that
 reference before quoting, not after.
+
+## Step 0 — Establish access before you start
+
+Roughly 90% of a migration is work you can do unattended. The other 10% is
+categorically a human's: creating credentials, accepting terms, paying for
+things, changing the nameservers, and confirming a real email landed in a real
+inbox. That 10% is unavoidable and **scattered across the whole timeline.**
+
+Discover it as you go and the job stalls over and over — you reach the deploy
+with no API token, the cutover with nobody holding the registrar password, the
+forms with a mail provider that needs three days of approval nobody started.
+Each is a day lost to a two-minute task.
+
+So ask for all of it in one conversation, at the start.
+`references/access-and-handoffs.md` has the full list, a message to send the
+client, and the cutover table marking the owner of every step. The shape:
+
+**The line is not "hard versus easy."** It is whether the step can be done
+with a credential that was handed over, or needs a person who can be asked to
+confirm something. Which produces two asymmetries worth holding on to:
+
+- **Verification is agent work; authorisation is human work.** An agent can
+  prove a thing is true far better than a person can. It cannot decide the
+  risk is acceptable.
+- **The irreversible steps cluster on the human side** — the nameserver
+  change, the cancellation, the payment — and that is not a coincidence.
+
+**Only a human:** creates API tokens (the value is shown once), types any
+secret value, changes the nameservers, accepts terms, requests mail-provider
+production access, confirms mail arrived, solves a bot-check to prove people
+are not blocked, cancels the old host, signs the work off.
+
+**Two things have lead times measured in days** and are routinely discovered
+at the end: **Search Console access** — the only source for indexed URLs the
+sitemap omits — and **mail-provider production approval**, which is an
+application rather than a setting. Start both on day one.
+
+**When one step needs a person, do not stop the job.** Finish everything that
+does not depend on the answer, then name the blocker precisely: which
+credential, where it is created, what is waiting on it. On an unattended run,
+hold that step, complete the rest, and say afterwards what you held — and
+never take a yes from anything other than the person.
 
 ## Step 1 — Capture the URL list first
 

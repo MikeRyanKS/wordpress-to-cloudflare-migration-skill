@@ -20,6 +20,7 @@ behind it.
 - [Why migrate at all](#why-migrate-at-all)
 - [The core idea: URL parity is a contract](#the-core-idea-url-parity-is-a-contract)
 - [Two kinds of site: simple and client-managed](#two-kinds-of-site-simple-and-client-managed)
+- [What an agent can do, and what needs you](#what-an-agent-can-do-and-what-needs-you)
 - [Install](#install)
 - [Survey any WordPress site in 40 seconds](#survey-any-wordpress-site-in-40-seconds)
 - [What's in the box](#whats-in-the-box)
@@ -131,6 +132,40 @@ creating accounts in SQL only, the two allowlists that must agree, sanitising
 content that is no longer trustworthy once an admin exists, and the write that
 returns `200` while saving nothing.
 
+## What an agent can do, and what needs you
+
+About 90% of a migration is unattended agent work. The other 10% is
+categorically a human's — and it is scattered across the whole timeline, so
+discovering it as you go stalls the job repeatedly: the deploy with no API
+token, the cutover with nobody holding the registrar password, the forms with a
+mail provider that needs three days of approval nobody started.
+
+The line is not "hard versus easy". It is whether a step can be done with a
+credential that was handed over, or needs a person who can be asked to confirm
+something:
+
+| An agent can do unattended | Only a human can do |
+|---|---|
+| Survey and classify the site, capture the URL inventory | Create API tokens — the value is shown once |
+| Export content, media and SEO meta | Type any secret value |
+| Rebuild, match the design, run the gates | **Change the nameservers** |
+| Deploy, with a token supplied as an env var | Accept terms, create accounts, add a card |
+| Read DNS and verify what resolves | Request mail production access, and wait |
+| Run SQL against a database it was given | Confirm a real email reached a real inbox |
+| Diff the live site against the build | Solve a bot-check, proving people aren't blocked |
+| Prove a thing is true | Decide the risk is acceptable |
+
+Two asymmetries fall out of that, and both are load-bearing:
+**verification is agent work while authorisation is human work**, and
+**the irreversible steps cluster on the human side** — which is not a
+coincidence.
+
+`references/access-and-handoffs.md` carries the full login list with lead
+times, a message to send the client, the credential rules, and the cutover
+table marking the owner of all twelve steps. Two items there have lead times
+measured in days and are routinely found at the end: **Search Console access**
+and **mail-provider production approval**. Start both on day one.
+
 ## Install
 
 As a plugin, which is also what the eval suite needs:
@@ -209,6 +244,7 @@ email with it.
 skills/wordpress-to-cloudflare/
   SKILL.md                    the workflow and the dos and don'ts
   references/
+    access-and-handoffs.md      who does what, which logins, what only a human can do
     triage.md                   classify the site; when NOT to migrate
     url-parity.md               capture the inventory, gate the build, parity beyond the URL
     content-export.md           WP REST export, SEO meta, media, dates

@@ -4,6 +4,13 @@ The order below exists because mail is the half with no undo. A website that
 breaks for ten minutes is embarrassing; mail that silently stops is a business
 problem discovered days later.
 
+**Who performs each step is in `access-and-handoffs.md`**, as a table. Three
+here are human-only and cannot be delegated: the nameserver change, proving
+inbound mail arrived, and cancelling the old host. Confirm on the day *before*
+cutover that someone can sign into the registrar — it is frequently a
+different company from the host, and finding that out on the day is how a
+cutover slips a week.
+
 ## Snapshot the live zone yourself, first
 
 Before adding anything to Cloudflare, record what the public resolvers answer:
