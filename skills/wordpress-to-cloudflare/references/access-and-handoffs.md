@@ -46,10 +46,15 @@ Two asymmetries worth internalising:
 
 ## The logins, and what each is for
 
-Ask for every one of these up front. Mark which you have; the gaps are your
-critical path, because two of them have lead times measured in days.
+**Not every site needs every one.** Work out which apply before you ask —
+requesting a database login and starting a mail-provider approval for a
+five-page brochure site tells the client you have not understood their site.
+The "Needed when" column is the filter.
 
-| System | Needed for | When | Lead time |
+The first five are needed on essentially every migration. Mark which you have;
+the gaps are your critical path, because two have lead times measured in days.
+
+| System | Needed for | Needed when | Lead time |
 |---|---|---|---|
 | **The WordPress admin** | Export via REST; registering meta for REST if the plugin hides it; reading the SEO plugin's settings | Step 2 | — |
 | **The old host's control panel** | A database dump (the most complete export route), FTP, and keeping the install alive | Step 2 | — |
@@ -57,13 +62,19 @@ critical path, because two of them have lead times measured in days.
 | **Cloudflare** | Add the zone, DNS, redirect rules, Email Routing, the API token, Turnstile | Steps 4–7 | — |
 | **GitHub** | The repository, Actions secrets, and a fine-grained PAT if the site has a publish button | Step 3 on | — |
 | **Search Console** | The 16-month Pages export — the only source for indexed URLs an SEO plugin leaves out of the sitemap — and watching coverage after | Step 1, then after | **request access early** |
-| **The database provider** | Client-managed sites only: the project, the service-role key, the SQL editor | Step 5 | — |
-| **The mail provider** | Transactional email, if in scope. Production access is an application, not a setting | Step 6 | **days** |
-| **Analytics** | Optional. Useful for a before/after that is not just rankings | — | — |
+| **The database provider** | The project, the service-role key, the SQL editor | **only if** the client will edit content after handover | — |
+| **The mail provider** | Transactional email. Production access is an application, not a setting | **only if** the site sends mail | **days** |
+| **Analytics** | A before/after that is not only rankings | optional | — |
 
 **Start the two with lead times on day one.** Search Console access and mail
 production approval are the only things here that cannot be compressed by
-working harder, and both are routinely discovered at the end.
+working harder, and both are routinely discovered at the end. Mail only if the
+site actually sends any — establish that first, because it is the difference
+between a three-day lead time and none at all.
+
+**The minimum set**, for a brochure or blog site with a contact form:
+WordPress admin, the host's panel, the registrar, the DNS/edge provider, the
+git host, and Search Console. Six, not nine.
 
 ## What to send the client
 

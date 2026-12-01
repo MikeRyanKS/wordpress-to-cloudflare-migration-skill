@@ -6,6 +6,25 @@ reference stack; the division of labour below holds for any host).
 
 Nothing here is specific to a particular site. Read it before step one.
 
+**Take only the parts that apply to the site in front of you.** This is written
+to cover anything from a five-page brochure site to a client-maintained
+directory, so a good deal of it will not apply to yours. Decide what does
+before you act on it — in particular before you ask a client for access.
+Requesting a database login and kicking off a mail-provider approval for a
+brochure site tells them you have not understood their site, and it costs days.
+
+The quickest way to settle it is two questions:
+
+1. **What is on the site?** Pages and posts only, or custom post types,
+   taxonomies and filtering? Anything with a cart, a checkout, customer
+   accounts or stored orders is not a static migration at all — stop and scope
+   it differently.
+2. **Who edits the content after handover — a developer, or the client?** If a
+   developer, the content lives in the repository and you need no database, no
+   accounts and no admin screen. That is most sites.
+
+Everything marked *only if* below hangs off those two answers.
+
 ---
 
 ## 1. The shape of the problem
@@ -56,24 +75,34 @@ Two asymmetries follow, and both are load-bearing:
 
 ## 3. The logins to ask for
 
-Ask for all of these up front. Mark which you have — the gaps are your
-critical path, because two of them have lead times measured in days.
+Ask for the ones that apply, up front and in one go. Mark which you have —
+the gaps are your critical path, because two have lead times measured in days.
 
-| System | What you need it for | Lead time |
-|---|---|---|
-| **WordPress admin** | Export through the REST API; registering custom fields for REST if a plugin hides them; reading the SEO plugin's stored titles and descriptions | — |
-| **The current host's control panel** | A database dump — the most complete export route — plus file access, and keeping the old install alive | — |
-| **The domain registrar** | The nameserver change. **Frequently a different company from the host.** Identify it with `whois` at the start, and establish at step 5 whether you get API access (many registrars offer it) or whether a person has to do it | — |
-| **The DNS / edge provider** | Add the zone, manage records, redirect rules, mail routing, API tokens, bot-check keys | — |
-| **The git host** | The repository, CI secrets, and a scoped token if the site will have a publish button | — |
-| **Search Console** (or equivalent) | The multi-month page export. **The only source for indexed URLs that a sitemap omits** — faceted-filter and parameter URLs that rank and are invisible to the sitemap | **ask early** |
-| **Database provider** | Only if the client will edit content in a browser after handover | — |
-| **Mail provider** | Only if the site sends transactional email. Production access is an application, not a setting | **days** |
-| **Analytics** | Optional, but it gives you a before/after that is not only rankings | — |
+**The first six are needed on essentially every migration. The last three are
+conditional** — check the "When" column before asking for them.
+
+| System | What you need it for | When | Lead time |
+|---|---|---|---|
+| **WordPress admin** | Export through the REST API; registering custom fields for REST if a plugin hides them; reading the SEO plugin's stored titles and descriptions | always | — |
+| **The current host's control panel** | A database dump — the most complete export route — plus file access, and keeping the old install alive | always | — |
+| **The domain registrar** | The nameserver change. **Frequently a different company from the host.** Identify it with `whois` at the start, and establish at step 5 whether you get API access (many registrars offer it) or whether a person has to do it | always | — |
+| **The DNS / edge provider** | Add the zone, manage records, redirect rules, mail routing, API tokens, bot-check keys | always | — |
+| **The git host** | The repository, CI secrets, and a scoped token if the site will have a publish button | always | — |
+| **Search Console** (or equivalent) | The multi-month page export. **The only source for indexed URLs that a sitemap omits** — faceted-filter and parameter URLs that rank and are invisible to the sitemap | always | **ask early** |
+| **Database provider** | The project, a server-side key, and SQL access | **only if** the client will edit content in a browser after handover | — |
+| **Mail provider** | Transactional email. Production access is an application, not a setting | **only if** the site sends mail | **days** |
+| **Analytics** | A before/after that is not only rankings | optional | — |
 
 **Start the two with lead times on day one.** Search Console access and mail
 production approval cannot be compressed by working harder, and both are
-routinely discovered at the end.
+routinely discovered at the end. Mail only if the site actually sends any —
+settle that first, because it is the difference between a three-day lead time
+and none at all.
+
+**The minimum set**, for a brochure or blog site with a contact form: WordPress
+admin, the host's panel, the registrar, the DNS/edge provider, the git host,
+and Search Console. Six, not nine. Ask for those six and nothing else until you
+know you need more.
 
 ## 4. What to ask the client for
 
@@ -224,3 +253,15 @@ deliberate redirect.
 
 Capture it early for a reason that only bites later: **once the new site is
 live, you can no longer ask the old one what it used to serve.**
+
+---
+
+## A last word on scope
+
+If you are unsure whether a part of this applies, a look at the site and one
+question to the client settle it in minutes. Guessing wrong in the direction of
+"build it anyway" is the expensive mistake: an admin screen nobody uses, a mail
+provider nobody needed, a login you made someone dig out for no reason.
+
+A brochure site migrated well is a small, clean job. Do not make it a large one
+because a guide written for harder sites mentioned something.

@@ -30,6 +30,11 @@ change: the URLs, the inbound mail, the leads arriving.
 That framing drives everything below. Speed is not the point; nothing silently
 breaking is the point.
 
+**Take only the parts that apply to the site in front of you.** This covers
+brochure sites and client-managed directories alike, and roughly half of it is
+conditional. The survey and the two questions below tell you which half. See
+"The spine" for the table of what applies when.
+
 ## Before anything else: is this migratable?
 
 **Read `references/triage.md` and run `scripts/survey.sh <domain>` before
@@ -90,21 +95,44 @@ same claim as "is an administrator", and there are four specific traps — one o
 which reports success while writing nothing — that are much cheaper to know
 about than to discover.
 
-## The spine
+## The spine — and taking only the parts that apply
 
-Each step has a reference file with the detail. Read it when you reach that
-step, not before — they are long and only one is relevant at a time.
+**This skill covers a range of sites, and no single migration needs all of
+it.** Decide what applies from the survey and the two questions above, then
+work only those steps. Half of what follows is conditional, and applying a
+conditional part to a site that does not have it is not thoroughness — it is
+noise that costs days and credibility. Asking a client for a database login
+and starting a mail-provider approval for a five-page brochure site tells them
+you have not understood their site.
 
-0. **Establish access, and know which steps are not yours** —
-   `references/access-and-handoffs.md`
-1. **Capture the URL list** — `references/url-parity.md`
-2. **Export the content** — `references/content-export.md`
-3. **Rebuild the design and routes** — `references/design-fidelity.md`
-4. **Wire the forms** — `references/forms.md`
-5. **Build the admin**, if the site is client-managed — `references/client-managed.md`
-6. **Set up email** — `references/email.md`
-7. **Cut over DNS** — `references/cutover.md`
-8. **Write the handover docs** — `references/handover.md`
+| # | Step | Reference | Applies |
+|---|---|---|---|
+| 0 | Establish access | `access-and-handoffs.md` | **always, first** |
+| 1 | Capture the URL list | `url-parity.md` | **always** |
+| 2 | Export the content | `content-export.md` | **always** |
+| 3 | Rebuild design and routes | `design-fidelity.md` | **always**, unless the client has explicitly bought a redesign |
+| — | Custom post types, taxonomies, facets | `dynamic.md` | the survey found a custom post type or a filter plugin |
+| 4 | Wire the forms | `forms.md` | the site has at least one form |
+| 5 | Build the admin | `client-managed.md` | the **client** will edit content after handover |
+| 6 | Set up email | `email.md` | the site sends mail, **or** anyone uses a mailbox at the domain |
+| 7 | Cut over DNS | `cutover.md` | **always** |
+| 8 | Write the handover docs | `handover.md` | **always** |
+
+Five of those are unconditional; the rest are not. Read a reference when you
+reach its step and have established that it applies — they are long, and only
+one is relevant at a time.
+
+**A brochure or blog site** typically needs 0, 1, 2, 3, 7, 8, plus forms if it
+has any. No `dynamic.md`, no `client-managed.md`, often no `email.md` beyond
+not breaking the mail records that already exist. That is a smaller job and it
+should be quoted and run as one.
+
+**A directory the client maintains** needs all of it, and the admin and the
+facets are where the time goes.
+
+If you are unsure whether a part applies, the survey and a question to the
+client settle it in minutes. Guessing wrong in the direction of "build it
+anyway" is the expensive mistake.
 
 Steps 1 and 8 are the two people skip and the two that cause the most damage
 later. Step 1 is the contract you are held to. Step 8 is why anyone can touch
